@@ -3,14 +3,15 @@
 (function (root) {
   'use strict';
 
-  const SIZE = 24;
+  const SIZE = 18;
   const HOUNDS = 2;
   const HOUND_STEPS = 2;
   const SIGHT = 10;         // a hound senses tiles with dx² + dy² ≤ this (radius 3)
   const SIGHT_R = 3;
   const PAR_SLACK = 2;      // turns added to the all-seeing chaser's time
-  const MAX_TURNS = 20;
-  const MIN_START_DIST = 12;      // landmarks (and so the animal) are at least this far from camp
+  const MAX_TURNS = 14;
+  const MIN_START_DIST = 9;      // landmarks (and so the animal) are at least this far from camp
+  const LANDMARK_GAP = 6;    // landmarks are at least this far apart
   const DECAY = 1;          // scent strength lost per turn of age
 
   // ---------- the animals ----------
@@ -151,7 +152,7 @@
         }
         return true;
       };
-      const pondAt = [...Array(SIZE * SIZE).keys()].filter((i) => deepInside(i) && manhattan(i, camp) >= 11);
+      const pondAt = [...Array(SIZE * SIZE).keys()].filter((i) => deepInside(i) && manhattan(i, camp) >= Math.round(SIZE * 0.45));
       if (!pondAt.length) continue;
       const water = new Set([pick(r, pondAt)]);
       for (let k = 0, n = 2 + Math.floor(r() * 4); k < n; k++) {
@@ -175,7 +176,7 @@
       if (!hounds) continue;
 
       // landmarks: the pond's drinking spot, the most open meadow, the densest thicket
-      const ok = (i, others) => reach.has(i) && !hounds.includes(i) && manhattan(i, camp) >= MIN_START_DIST && others.every((o) => manhattan(i, o) >= 8);
+      const ok = (i, others) => reach.has(i) && !hounds.includes(i) && manhattan(i, camp) >= MIN_START_DIST && others.every((o) => manhattan(i, o) >= LANDMARK_GAP);
       const best = (cands, score) => {
         let top = -Infinity, out = [];
         for (const i of cands) { const v = score(i); if (v > top) { top = v; out = [i]; } else if (v === top) out.push(i); }
@@ -587,7 +588,7 @@
   }
 
   const api = {
-    SIZE, HOUNDS, HOUND_STEPS, SIGHT, SIGHT_R, MAX_TURNS, MIN_START_DIST, DECAY, ANIMALS, ANIMAL_ORDER, dailyAnimal,
+    SIZE, HOUNDS, HOUND_STEPS, SIGHT, SIGHT_R, MAX_TURNS, MIN_START_DIST, LANDMARK_GAP, DECAY, ANIMALS, ANIMAL_ORDER, dailyAnimal,
     rng, seedFromString, idx, xy, manhattan, neighbors, depthFrom,
     generate, newGame, reachable, houndPath, loose, animalStep, noticed, lineClear, caughtBy, animalVisible, visible, scentAt, scentLevel, par, chasePlans, shareText,
   };

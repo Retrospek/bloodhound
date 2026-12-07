@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <main class="hunt">
@@ -17,7 +17,7 @@
   </header>
 
   <section class="field" aria-label="Forest">
-    <canvas id="board" width="384" height="384" aria-label="Forest map. Click a hound, then a tile up to 2 steps away."></canvas>
+    <canvas id="board" width="288" height="288" aria-label="Forest map. Click a hound, then a tile up to 2 steps away."></canvas>
   </section>
 
   <aside class="side">
@@ -38,6 +38,7 @@
     </div>
 
     <div class="links">
+      <button class="link" id="howBtn" type="button">How to play</button>
       <button class="link" id="kennelBtn" type="button">Open the kennel</button>
       <button class="link" id="practice" type="button">Start a practice hunt</button>
     </div>
@@ -50,7 +51,26 @@
     <canvas id="briefArt" width="16" height="16" aria-hidden="true"></canvas>
     <h2 id="briefTitle"></h2>
     <ul class="rules" id="briefRules"></ul>
-    <div class="actions"><button class="btn" id="go" type="button">Start the hunt</button></div>
+    <div class="actions">
+      <button class="btn" id="go" type="button">Start the hunt</button>
+      <button class="link" id="briefHow" type="button">How to play</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="howto" hidden>
+  <div class="card how" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <div class="how-panel" id="howPanel">
+      <canvas id="howArt" width="112" height="80" aria-hidden="true"></canvas>
+      <h2 id="howTitle"></h2>
+      <p id="howBody"></p>
+    </div>
+    <div class="how-nav">
+      <button class="link" id="howBack" type="button">Back</button>
+      <div class="pips" id="howPips"></div>
+      <button class="btn" id="howNext" type="button">Next</button>
+    </div>
+    <button class="link how-skip" id="howSkip" type="button">Skip</button>
   </div>
 </div>
 
@@ -78,9 +98,10 @@
   </div>
 </div>
 
-<script src="hunt.js?v=13"></script>
-<script src="sprites.js?v=13"></script>
-<script src="kennel.js?v=13"></script>
-<script src="ui.js?v=13"></script>
+<script src="hunt.js?v=16"></script>
+<script src="sprites.js?v=16"></script>
+<script src="kennel.js?v=16"></script>
+<script src="howto.js?v=16"></script>
+<script src="ui.js?v=16"></script>
 </body>
 </html>

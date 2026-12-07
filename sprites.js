@@ -1,5 +1,5 @@
 // Bloodhound pixel art: sprites, breeds, and procedural grass / trees / mist.
-// Everything is drawn at 16px per tile; the board canvas is 384x384 logical (24 tiles).
+// Everything is drawn at 16px per tile; the board canvas is 288x288 logical (18 tiles).
 (function (root) {
   'use strict';
   const T = 16;

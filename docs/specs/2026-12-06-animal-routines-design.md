@@ -77,3 +77,8 @@ The pond is drawn as pixel water. The meadow gets a flower patch and the thicket
 | Boar | 76% | 14 | 16 | 63% |
 
 The bot doesn't use landmarks or the routes. A player who reads the card and heads for the right landmark should beat these numbers. If real playtests feel too easy, the next lever is fewer turns or more distance from camp.
+
+## Update: 18×18 board (user request)
+The 24×24 board felt too big, so SIZE is now 18. Landmarks sit at least 9 from camp and 6 from each other (`LANDMARK_GAP`). The pond is at least `0.45·SIZE` from camp. The canvas is 288 logical, shown at a whole-number 2× or 3× scale when there's room.
+
+MAX_TURNS is now **14**. Bot results (300 seeds): deer 73%, fox 75%, rabbit 54%, elk 64%, boar 73%. Par median is 11–14. At 15 turns, deer and fox reached 81%.

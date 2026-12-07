@@ -31,9 +31,10 @@
   function fit() {
     const wide = innerWidth > 900;
     const avail = wide ? Math.min(innerWidth - 400, innerHeight - 130) : Math.min(innerWidth - 84, 600);
-    // crisp whole-number scaling when there's room (768px on most desktops), else fit, no smaller than 12px tiles
-    const scale = avail >= 768 ? Math.floor(avail / 384) : Math.max(288, avail) / 384;
-    board.style.setProperty('--board', Math.round(384 * scale) + 'px');
+    // crisp whole-number scaling when there's room (2x or 3x on desktops), else fit, no smaller than 14px tiles
+    const base = N * T;
+    const scale = avail >= base * 2 ? Math.min(3, Math.floor(avail / base)) : Math.max(N * 14, avail) / base;
+    board.style.setProperty('--board', Math.round(base * scale) + 'px');
   }
 
   // ---------- tokens ----------
@@ -442,6 +443,9 @@
   $('kennelBtn').addEventListener('click', openKennel);
   $('endKennel').addEventListener('click', () => { $('end').hidden = true; openKennel(); });
   $('go').addEventListener('click', () => { $('brief').hidden = true; });
+  // How to play: from the side panel it just opens; from the animal card it hides the card and brings it back after
+  $('howBtn').addEventListener('click', () => HowTo.open());
+  $('briefHow').addEventListener('click', () => { $('brief').hidden = true; HowTo.open(() => { $('brief').hidden = false; $('go').focus(); }); });
   $('closeKennel').addEventListener('click', () => { $('kennel').hidden = true; });
   $('closeEnd').addEventListener('click', () => { $('end').hidden = true; if (game.status !== 'play') start(true); });
   $('copy').addEventListener('click', async () => {
@@ -449,6 +453,7 @@
     catch { $('copy').textContent = 'Copy failed. Select the grid above instead.'; }
   });
   document.addEventListener('keydown', (e) => {
+    if (HowTo.isOpen()) return;     // the how-to sheet handles its own keys
     if (!$('brief').hidden) return; // its button has focus, so Enter and Space start the hunt
     if (!$('kennel').hidden || !$('end').hidden) {
       if (e.key === 'Escape') { $('kennel').hidden = true; if (!$('end').hidden) $('closeEnd').click(); }
@@ -470,6 +475,12 @@
     endScreen(done.won, done.share, [], true);
   } else {
     start(false);
+  }
+  // first visit: the how-to sheet comes before anything else, then whatever card was waiting
+  if (!HowTo.seen()) {
+    const waiting = ['brief', 'end'].filter((id) => !$(id).hidden);
+    waiting.forEach((id) => { $(id).hidden = true; });
+    HowTo.open(() => waiting.forEach((id) => { $(id).hidden = false; if (id === 'brief') $('go').focus(); }));
   }
   requestAnimationFrame(loop);
   // debugging hook, only when running locally: the live site doesn't hand out the animal's position

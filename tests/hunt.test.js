@@ -150,12 +150,12 @@ test('par is the same every time for a seed and stays within the turn limit', ()
 });
 
 // an open field with the animal at (5,5) facing a given way, hounds parked far off in a corner,
-// landmarks at meadow (5,15), pond (18,15), thicket (18,5)
+// landmarks at meadow (5,15), pond (14,15), thicket (14,5)
 function field(animal, heading) {
   const g = H.newGame(SEEDS[7], animal);
   g.map.trees.clear(); g.map.wild.clear(); g.map.water.clear();
-  g.map.spots = { meadow: H.idx(5, 15), pond: H.idx(18, 15), thicket: H.idx(18, 5) };
-  g.hounds = [H.idx(0, 23), H.idx(1, 23)];
+  g.map.spots = { meadow: H.idx(5, 15), pond: H.idx(14, 15), thicket: H.idx(14, 5) };
+  g.hounds = [H.idx(H.SIZE - 1, 0), H.idx(H.SIZE - 2, 0)];
   g.deer = H.idx(5, 5); g.heading = heading; g.turn = 2;
   g.next = 0; g.fleeing = false; g.unseen = 0; g.fled = 0; g.trail = [{ i: g.deer, t: 0 }];
   return g;
@@ -206,18 +206,18 @@ const put = (g, ...hs) => { g.hounds = hs.map(([x, y]) => H.idx(x, y)); };
 test('the boar moves 2 through trees and stops on reaching open ground', () => {
   const g = field('boar', 1);
   for (let x = 0; x < H.SIZE; x++) for (let y = 3; y <= 7; y++) g.map.trees.add(H.idx(x, y)); // a wide belt of trees
-  put(g, [5, 8], [0, 23]);   // flushes it from below
+  put(g, [5, 8], [0, H.SIZE - 1]);   // flushes it from below
   const p = moveOnce(g);
   assert.strictEqual(p.length, 2);
   assert.ok(p.every((i) => g.map.trees.has(i)));
   const o = field('boar', 1);
-  put(o, [5, 7], [0, 23]);   // all open: one step, which ends on open ground
+  put(o, [5, 7], [0, H.SIZE - 1]);   // all open: one step, which ends on open ground
   assert.strictEqual(moveOnce(o).length, 1);
 });
 
 test('one hound running over the elk does not catch it', () => {
   const g = field('elk', 1);
-  put(g, [3, 5], [0, 23]);
+  put(g, [3, 5], [0, H.SIZE - 1]);
   const res = H.loose(g, new Map([[0, H.idx(5, 5)]]));
   assert.strictEqual(res.caught, false);
   assert.strictEqual(g.status, 'play');
@@ -240,21 +240,21 @@ test('a hound already standing next to the elk counts toward the pincer', () => 
 
 test('the fox is hidden unless a hound is next to it', () => {
   const g = field('fox', 1);
-  put(g, [7, 5], [0, 23]);
+  put(g, [7, 5], [0, H.SIZE - 1]);
   g.sniffed = H.visible(g);
   assert.ok(g.sniffed.has(g.deer));
   assert.strictEqual(H.animalVisible(g), false);
-  put(g, [6, 6], [0, 23]);
+  put(g, [6, 6], [0, H.SIZE - 1]);
   g.sniffed = H.visible(g);
   assert.strictEqual(H.animalVisible(g), true);
   const d = field('deer', 1);
-  put(d, [7, 5], [0, 23]); d.sniffed = H.visible(d);
+  put(d, [7, 5], [0, H.SIZE - 1]); d.sniffed = H.visible(d);
   assert.strictEqual(H.animalVisible(d), true);
 });
 
 test('running over a hidden fox still catches it', () => {
   const g = field('fox', 1);
-  put(g, [3, 5], [0, 23]);
+  put(g, [3, 5], [0, H.SIZE - 1]);
   assert.ok(H.loose(g, new Map([[0, H.idx(5, 5)]])).caught);
 });
 
@@ -305,7 +305,7 @@ test('nobody ever enters the deep woods', () => {
 
 test('a hound senses a radius-3 disc around itself', () => {
   const g = field('deer', 1);
-  put(g, [10, 10], [0, 23]);
+  put(g, [10, 10], [0, H.SIZE - 1]);
   const v = H.visible(g), has = (dx, dy) => v.has(H.idx(10 + dx, 10 + dy));
   assert.ok(has(3, 0) && has(3, 1) && has(2, 2) && has(0, -3));
   assert.ok(!has(3, 2) && !has(4, 0));
@@ -336,7 +336,8 @@ test('landmarks are spread out, far from camp, and the animal starts on its rout
       assert.ok(H.manhattan(i, m.camp) >= H.MIN_START_DIST);
       assert.ok(!m.trees.has(i) && !m.wild.has(i) && !m.water.has(i));
     }
-    assert.ok(H.manhattan(pond, meadow) >= 8 && H.manhattan(pond, thicket) >= 8 && H.manhattan(meadow, thicket) >= 8);
+    const gap = H.LANDMARK_GAP;
+    assert.ok(H.manhattan(pond, meadow) >= gap && H.manhattan(pond, thicket) >= gap && H.manhattan(meadow, thicket) >= gap);
     assert.ok(H.neighbors(pond).some((n) => m.water.has(n)));
     assert.ok(m.water.size >= 1 && m.water.size <= 6);
     for (const a of H.ANIMAL_ORDER) {
@@ -367,10 +368,10 @@ test('a calm animal walks its route in order, one tile every turn', () => {
 
 test('seen, it escapes; out of sight for 2 turns, it goes back to its route', () => {
   const g = field('deer', 1);
-  put(g, [5, 7], [0, 23]);
+  put(g, [5, 7], [0, H.SIZE - 1]);
   moveOnce(g);
   assert.strictEqual(g.fleeing, true);
-  put(g, [0, 23], [1, 23]);      // the pack is gone
+  put(g, [0, H.SIZE - 1], [1, H.SIZE - 1]);      // the pack is gone
   moveOnce(g); assert.strictEqual(g.fleeing, true);
   moveOnce(g); assert.strictEqual(g.fleeing, true);
   moveOnce(g); assert.strictEqual(g.fleeing, false);
@@ -378,25 +379,25 @@ test('seen, it escapes; out of sight for 2 turns, it goes back to its route', ()
 
 test('the deer spots a hound 5 tiles away across open ground, and trees block its view', () => {
   const g = field('deer', 1);
-  put(g, [10, 5], [0, 23]);
+  put(g, [10, 5], [0, H.SIZE - 1]);
   assert.strictEqual(H.noticed(g), true);            // 5 away: outside sight, but the deer sees it
-  put(g, [11, 5], [0, 23]);
+  put(g, [11, 5], [0, H.SIZE - 1]);
   assert.strictEqual(H.noticed(g), false);           // 6 away
-  put(g, [10, 5], [0, 23]);
+  put(g, [10, 5], [0, H.SIZE - 1]);
   g.map.trees.add(H.idx(8, 5));
   assert.strictEqual(H.noticed(g), false);
   assert.strictEqual(H.lineClear(g, g.deer, H.idx(10, 5)), false);
   g.map.trees.delete(H.idx(8, 5)); g.map.trees.add(H.idx(9, 5));
-  put(g, [9, 5], [0, 23]);
+  put(g, [9, 5], [0, H.SIZE - 1]);
   assert.strictEqual(H.noticed(g), false);           // 4 away, hiding in a tree
   const r = field('rabbit', 1);
-  put(r, [9, 5], [0, 23]);
+  put(r, [9, 5], [0, H.SIZE - 1]);
   assert.strictEqual(H.noticed(r), false);           // other animals don't have the deer's eyes
 });
 
 test('the deer bounds straight away', () => {
   const g = field('deer', 1);
-  put(g, [3, 5], [0, 23]);
+  put(g, [3, 5], [0, H.SIZE - 1]);
   const seen = [];
   for (let k = 0; k < 3; k++) { moveOnce(g); seen.push(H.xy(g.deer).join(',')); }
   assert.deepStrictEqual(seen, ['6,5', '7,5', '8,5']);
@@ -404,7 +405,7 @@ test('the deer bounds straight away', () => {
 
 test('a running rabbit bursts 2 tiles every other turn, zigzagging: a hop away, then a hop aside, switching sides', () => {
   const g = field('rabbit', 1);
-  const chase = () => put(g, [H.xy(g.deer)[0] - 2, H.xy(g.deer)[1]], [0, 23]);   // a hound keeps 2 behind it
+  const chase = () => put(g, [H.xy(g.deer)[0] - 2, H.xy(g.deer)[1]], [0, H.SIZE - 1]);   // a hound keeps 2 behind it
   chase(); const a = moveOnce(g);
   chase(); const mid = moveOnce(g);
   chase(); const b = moveOnce(g);
@@ -416,13 +417,13 @@ test('a running rabbit bursts 2 tiles every other turn, zigzagging: a hop away, 
 test('the boar charges through trees for its thicket, and open ground slows it', () => {
   const g = field('boar', 1);
   for (let x = 0; x < H.SIZE; x++) for (let y = 3; y <= 7; y++) g.map.trees.add(H.idx(x, y)); // a wide belt of trees
-  put(g, [5, 8], [0, 23]);
+  put(g, [5, 8], [0, H.SIZE - 1]);
   const p = moveOnce(g);
   assert.strictEqual(p.length, 2);
   assert.ok(p.every((i) => g.map.trees.has(i)));
   assert.ok(H.manhattan(g.deer, g.map.spots.thicket) < H.manhattan(H.idx(5, 5), g.map.spots.thicket));
   const o = field('boar', 1);
-  put(o, [5, 7], [0, 23]);
+  put(o, [5, 7], [0, H.SIZE - 1]);
   assert.strictEqual(moveOnce(o).length, 1);
 });
 
@@ -431,14 +432,14 @@ test('the fox doubles back along its own trail', () => {
   for (let k = 0; k < 3; k++) { const p = moveOnce(g); g.trail.push({ i: g.deer, t: k + 1 }); }
   const came = g.trail[g.trail.length - 2].i;
   const [fx, fy] = H.xy(g.deer), [cx, cy] = H.xy(came);
-  put(g, [fx + (fx - cx), fy + (fy - cy)], [0, 23]);   // a hound right ahead of it
+  put(g, [fx + (fx - cx), fy + (fy - cy)], [0, H.SIZE - 1]);   // a hound right ahead of it
   moveOnce(g);
   assert.strictEqual(g.deer, came);
 });
 
 test('the elk stands its ground for a turn, then trots off', () => {
   const g = field('elk', 1);
-  put(g, [5, 8], [0, 23]);
+  put(g, [5, 8], [0, H.SIZE - 1]);
   assert.strictEqual(moveOnce(g).length, 0);
   assert.strictEqual(moveOnce(g).length, 1);
 });

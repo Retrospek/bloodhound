@@ -44,8 +44,8 @@ h1 { font: 700 40px/1 var(--font); margin: 0; color: var(--leaf); text-shadow: 3
 /* the board: a pixel canvas with a chunky stepped frame */
 #board {
   display: block;
-  width: var(--board, 768px);
-  height: var(--board, 768px);
+  width: var(--board, 576px);
+  height: var(--board, 576px);
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   cursor: pointer;
@@ -138,6 +138,29 @@ h1 { font: 700 40px/1 var(--font); margin: 0; color: var(--leaf); text-shadow: 3
 .brief canvas { display: block; width: 96px; height: 96px; image-rendering: pixelated; margin: -6px 0 6px -8px; }
 .rules { margin: 0 0 20px; padding-left: 20px; color: #dbe8cb; }
 .rules li { margin-bottom: 8px; }
+
+/* how to play: one step at a time, the scene framed like the board */
+.card.how { width: min(94vw, 460px); }
+.how-panel canvas {
+  display: block; width: 100%; aspect-ratio: 7 / 5; height: auto;
+  image-rendering: pixelated;
+  margin: 4px 0 18px;
+  box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--bark), 0 0 0 9px var(--ink);
+}
+.how-panel h2 { font-size: 28px; }
+.how-panel p { min-height: 6.4em; margin-bottom: 18px; }
+.how-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.how-nav .btn { min-width: 9.5em; justify-content: center; }
+.how-nav .link:disabled { visibility: hidden; }
+.pips { display: flex; gap: 8px; }
+.pip {
+  width: 12px; height: 12px; padding: 0; border: 0; cursor: pointer;
+  background: var(--pine-2); box-shadow: 0 0 0 2px var(--ink);
+  transition: background-color 150ms ease;
+}
+.pip[aria-current="step"] { background: var(--sun); }
+.how-skip { display: block; margin: 14px auto 0; font-size: 14px; text-align: center; }
+.brief .actions .link { text-align: center; }
 
 .unlocks:empty { display: none; }
 .unlocks { display: flex; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; }
