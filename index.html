@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloodhound</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=13">
+</head>
+<body>
+<main class="hunt">
+  <header class="title">
+    <h1>Bloodhound</h1>
+    <p class="when" id="when">Today's hunt</p>
+  </header>
+
+  <section class="field" aria-label="Forest">
+    <canvas id="board" width="384" height="384" aria-label="Forest map. Click a hound, then a tile up to 2 steps away."></canvas>
+  </section>
+
+  <aside class="side">
+    <div class="turn">
+      <span class="turn-num" id="turnNum">1</span>
+      <span class="turn-of">of <span id="turnMax">16</span> turns</span>
+    </div>
+
+    <div class="pack" id="pack"></div>
+
+    <p class="status" id="status" aria-live="polite"></p>
+
+    <button class="btn loose" id="loose" type="button">Loose the hounds <kbd>Space</kbd></button>
+
+    <div class="legend" aria-label="Key">
+      <ul id="legend"></ul>
+      <p>Your hounds sense 3 tiles around them. Scent is strongest where the animal just was and fades as it ages. Animals walk between the pond, the meadow and the thicket until they're seen.</p>
+    </div>
+
+    <div class="links">
+      <button class="link" id="kennelBtn" type="button">Open the kennel</button>
+      <button class="link" id="practice" type="button">Start a practice hunt</button>
+    </div>
+    <p class="stats" id="stats"></p>
+  </aside>
+</main>
+
+<div class="sheet" id="brief" hidden>
+  <div class="card brief" role="dialog" aria-modal="true" aria-labelledby="briefTitle">
+    <canvas id="briefArt" width="16" height="16" aria-hidden="true"></canvas>
+    <h2 id="briefTitle"></h2>
+    <ul class="rules" id="briefRules"></ul>
+    <div class="actions"><button class="btn" id="go" type="button">Start the hunt</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="end" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <h2 id="endTitle"></h2>
+    <p id="endBody"></p>
+    <div class="unlocks" id="unlocks"></div>
+    <pre class="share" id="share"></pre>
+    <div class="actions">
+      <button class="btn" id="copy" type="button">Copy result</button>
+      <button class="link" id="again" type="button">Start a practice hunt</button>
+      <button class="link" id="endKennel" type="button">Open the kennel</button>
+      <button class="link" id="closeEnd" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="kennel" hidden>
+  <div class="card wide" role="dialog" aria-modal="true" aria-labelledby="kennelTitle">
+    <h2 id="kennelTitle">Your kennel</h2>
+    <p>Pick two dogs for the hunt. Click a name to rename it. New dogs join when you hunt well.</p>
+    <div class="dogs" id="dogs"></div>
+    <div class="actions"><button class="btn" id="closeKennel" type="button">Back to the hunt</button></div>
+  </div>
+</div>
+
+<script src="hunt.js?v=13"></script>
+<script src="sprites.js?v=13"></script>
+<script src="kennel.js?v=13"></script>
+<script src="ui.js?v=13"></script>
+</body>
+</html>
